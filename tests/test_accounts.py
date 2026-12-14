@@ -1,6 +1,8 @@
 """Login, logout, registration and access control."""
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from conftest import (
     NEW_USER_PASSWORD, USERS, login, login_as, open_page, register, unique_username,
@@ -18,6 +20,10 @@ def test_15_login_page_has_expected_fields(driver):
 def test_16_wrong_password_is_rejected(driver):
     username, _ = USERS["student"]
     login(driver, username, "this-is-not-the-password")
+    # The click can return before the new page replaces the old one. Django never
+    # re-fills a password field, so an empty one means the reloaded form is showing.
+    WebDriverWait(driver, 20, ignored_exceptions=(NoSuchElementException, StaleElementReferenceException)).until(
+        lambda d: d.find_element(By.ID, "id_password").get_attribute("value") == "")
     assert "/accounts/login/" in driver.current_url
     assert driver.find_element(By.ID, "id_password").is_displayed()
     assert driver.find_elements(By.XPATH, "//button[normalize-space()='Log out']") == []
@@ -31,9 +37,9 @@ def test_17_register_page_has_expected_fields(driver):
         assert driver.find_element(By.ID, field_id).is_displayed()
 
 
-def test_18_register_with_different_passwords_shows_error(driver):
+def test_18_register_with_different_passwords_shows_error(driver, wait):
     register(driver, unique_username(), password=NEW_USER_PASSWORD, password2="Different!Pass77")
-    errors = driver.find_element(By.CSS_SELECTOR, "p.err").text
+    errors = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "p.err"))).text
     assert "match" in errors
     assert "/accounts/register/" in driver.current_url
 
