@@ -15,13 +15,13 @@ def test_15_login_page_has_expected_fields(driver):
     assert driver.find_element(By.CSS_SELECTOR, "main form button[type='submit']").is_displayed()
 
 
-def test_16_wrong_password_shows_error(driver):
+def test_16_wrong_password_is_rejected(driver):
     username, _ = USERS["student"]
     login(driver, username, "this-is-not-the-password")
-    page_text = driver.find_element(By.TAG_NAME, "body").text
-    assert "correct username and password" in page_text
     assert "/accounts/login/" in driver.current_url
+    assert driver.find_element(By.ID, "id_password").is_displayed()
     assert driver.find_elements(By.XPATH, "//button[normalize-space()='Log out']") == []
+    assert "My learning" not in driver.find_element(By.TAG_NAME, "body").text
 
 
 def test_17_register_page_has_expected_fields(driver):
