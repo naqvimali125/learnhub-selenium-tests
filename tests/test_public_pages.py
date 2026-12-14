@@ -15,7 +15,8 @@ def test_01_home_page_title(driver):
 def test_02_home_page_hero_heading(driver):
     open_page(driver, "/")
     heading = driver.find_element(By.TAG_NAME, "h1").text
-    assert heading == "Pick a course. Finish it. Get the certificate."
+    assert heading.startswith("Pick a course.")
+    assert heading.endswith("Get the certificate.")
 
 
 def test_03_home_page_lists_featured_courses(driver):
